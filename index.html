@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 | For My Sakshi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;400;700&family=Dancing+Script:wght@700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #ff4d79;
+            --secondary: #ff85a2;
+            --dark: #0f050a;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; touch-action: manipulation; }
+        body { 
+            background-color: var(--dark);
+            color: white; 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            overflow-x: hidden; 
+            scroll-behavior: smooth;
+        }
+
+        /* --- CURSOR HEART EFFECT --- */
+        .cursor-heart {
+            position: fixed;
+            pointer-events: none;
+            color: var(--primary);
+            font-size: 1.5rem;
+            z-index: 10000;
+            animation: heartFade 1s forwards;
+        }
+
+        @keyframes heartFade {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -150%) scale(1.5); opacity: 0; }
+        }
+
+        /* --- ENTRY OVERLAY --- */
+        #entry-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #2e0a1a 0%, #050505 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .enter-heart {
+            background: none;
+            border: none; color: var(--primary);
+            font-size: 6rem; cursor: pointer;
+            animation: heartBeat 1.5s infinite;
+            filter: drop-shadow(0 0 20px var(--primary));
+            transition: transform 0.3s ease;
+        }
+        
+        .enter-heart:hover:not(.locked) { transform: scale(1.2); }
+
+        .enter-heart.locked { animation: none; opacity: 0.3; cursor: not-allowed; filter: grayscale(1); }
+
+        #timer-display { font-size: 1.5rem; color: var(--secondary); margin-top: 10px; font-family: 'Quicksand', sans-serif; }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            45% { transform: scale(1.4); }
+        }
+
+        /* --- BACKGROUND --- */
+        #main-content { opacity: 0; transition: opacity 2s ease; display: none; }
+        #heart-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+        .bg-heart {
+            position: absolute;
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary));
+            animation: move linear infinite;
+        }
+
+        @keyframes move {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- SECTIONS --- */
+        section { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 100px 20px; text-align: center; position: relative; }
+        .glass-panel { 
+            background: var(--glass);
+            backdrop-filter: blur(25px); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 40px; padding: 60px 40px; 
+            width: 100%; max-width: 1000px; 
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }
+
+        h1 { font-size: clamp(3.5rem, 10vw, 6rem); background: linear-gradient(45deg, #ff3366, #ffacbc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
+        h2 { font-family: 'Dancing Script', cursive; font-size: clamp(2.5rem, 5vw, 4rem); color: var(--secondary); margin-bottom: 25px; }
+
+        /* --- PHOTO GALLERY --- */
+        .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 50px; }
+        .photo-card { 
+            background: white;
+            padding: 12px 12px 45px 12px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); 
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            transform: rotate(-2deg);
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .photo-card:hover { transform: rotate(0deg) scale(1.03); }
+        .photo-card.revealed img { filter: blur(0); opacity: 1; }
+        .photo-card.revealed .tap-overlay { opacity: 0; pointer-events: none; }
+        .photo-card img { width: 100%; height: 320px; object-fit: cover; filter: blur(20px); opacity: 0.3; transition: 1s ease-in-out; }
+        .tap-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: calc(100% - 45px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(255, 77, 121, 0.1); color: var(--primary); font-weight: bold; font-size: 2rem;
+            transition: opacity 0.4s ease;
+        }
+        .photo-label { color: #333; font-family: 'Dancing Script', cursive; font-size: 1.5rem; margin-top: 15px; }
+
+        /* --- WISH BUBBLES --- */
+        .bubble-container { position: relative; height: 400px; width: 100%; overflow: hidden; cursor: crosshair; }
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold; font-family: 'Quicksand';
+            cursor: pointer; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            animation: floatBubble 6s infinite ease-in-out;
+        }
+        .bubble:hover { transform: scale(1.1); background: rgba(255, 77, 121, 0.3); }
+        .bubble:active { transform: scale(0.5); opacity: 0; }
+        @keyframes floatBubble {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-20px) translateX(10px); }
+        }
+
+        /* --- SCRATCH CARD --- */
+        #scratch-container { position: relative; width: 300px; height: 150px; margin: 40px auto; border-radius: 20px; overflow: hidden; background: #fff; }
+        .scratch-content {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary); font-family: 'Dancing Script', cursive; font-size: 2rem;
+        }
+        #scratch-canvas { position: absolute; top: 0; left: 0; cursor: pointer; z-index: 2; }
+
+        /* --- SMOOTH BUTTON --- */
+        .btn { 
+            display: inline-block;
+            margin-top: 40px; 
+            padding: 18px 45px; 
+            background: linear-gradient(45deg, var(--primary), var(--secondary)); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 100px; 
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.4); 
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:hover { 
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 51, 102, 0.6);
+        }
+        .btn:active { transform: scale(0.95); }
+
+        .reasons { text-align: left; display: inline-block; margin-top: 30px; }
+        .reason-item { margin-bottom: 15px; display: flex; align-items: center; gap: 15px; font-size: 1.25rem; font-family: 'Quicksand'; transition: transform 0.3s ease; }
+        .reason-item:hover { transform: translateX(10px); }
+        footer { padding: 50px; text-align: center; color: var(--secondary); font-family: 'Quicksand'; }
+    </style>
+</head>
+<body>
+
+    <div id="entry-overlay">
+        <button id="main-heart" class="enter-heart locked">❤</button>
+        <div id="timer-display">Wait 8s...</div>
+        <p style="margin-top: 20px; letter-spacing: 5px; color: var(--secondary);">TAP THE HEART SAKSHI💗✨️</p>
+    </div>
+
+    <div id="main-content">
+        <div id="heart-bg"></div>
+        <audio id="bgMusic" loop>
+            <source src="https://files.catbox.moe/myg3qt.mp3" type="audio/mpeg">
+        </audio>
+
+        <section>
+            <div class="glass-panel">
+                <p style="letter-spacing: 5px; text-transform: uppercase; font-size: 0.9rem;">To the girl who owns my heart</p>
+                <h1>Sakshi</h1>
+                <h2>Happy New Year 2026</h2>
+                <p>A new year is just another 365 days to love you more than I did the year before. Let's make this one unforgettable.</p>
+                <a href="#memories" class="btn" id="scrollBtn">Tap/Scroll for continue ✨</a>
+            </div>
+        </section>
+
+        <section id="memories">
+            <div style="width: 100%; max-width: 1100px;">
+                <h2 style="color: white; font-family: 'Plus Jakarta Sans'; font-size: 3rem; margin-bottom: 20px;">My Princess 💗👑</h2>
+                <p style="margin-bottom: 30px;">(Tap to see the magic...)</p>
+                <div class="gallery">
+                    <div class="photo-card" onclick="this.classList.add('revealed')"><div class="tap-overlay">🎁</div><img src="https://i.ibb.co/Rk3VyhzM/Picsart-25-12-25-16-40-51-222.jpg"><div class="photo-label">Pretty Girl...🥰💖</div></div>
+                    <div class="photo-card" onclick="this.classList.add('revealed')"><div class="tap-overlay">🎁</div><img src="https://i.ibb.co/TxgWG3t2/Picsart-25-12-25-16-46-03-369.jpg"><div class="photo-label">Your beautiful smile...💗</div></div>
+                    <div class="photo-card" onclick="this.classList.add('revealed')"><div class="tap-overlay">🎁</div><img src="https://i.ibb.co/Vp5mWvYt/Picsart-25-12-25-16-36-12-344.jpg"><div class="photo-label">Your Eyes..👀💗🫠</div></div>
+                    <div class="photo-card" onclick="this.classList.add('revealed')"><div class="tap-overlay">🎁</div><img src="https://i.ibb.co/8DGNWwPD/Picsart-25-12-25-16-43-41-588.jpg"><div class="photo-label">My Queen...🤗💖👑</div></div>
+                    <div class="photo-card" onclick="this.classList.add('revealed')"><div class="tap-overlay">🎁</div><img src="https://i.ibb.co/7NbsF1wS/Picsart-25-12-25-17-50-05-178.jpg"><div class="photo-label">💖💖💗💗🥰</div></div>
+                    <div class="photo-card" onclick="this.classList.add('revealed')"><div class="tap-overlay">🎁</div><img src="https://i.ibb.co/kbRthrC/Picsart-25-12-25-16-46-59-328.jpg"><div class="photo-label">Your dearest hubby...😅😍</div></div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="glass-panel">
+                <h2>Pop the Wish Bubbles 🫧</h2>
+                <p>I have so many wishes for you in 2026. Tap them to see!</p>
+                <div class="bubble-container" id="bubble-box"></div>
+            </div>
+        </section>
+
+        <section>
+            <div class="glass-panel">
+                <h2>Why it's always you...</h2>
+                <div class="reasons">
+                    <div class="reason-item"><span style="color:var(--primary)">❤</span> The way you laugh at the smallest things.❤️🥰</div>
+                    <div class="reason-item"><span style="color:var(--primary)">❤</span> How you make me feel happy every time.☺️💓</div>
+                    <div class="reason-item"><span style="color:var(--primary)">❤</span> Your kindness, your love, and your soul.💫😳</div>
+                    <div class="reason-item"><span style="color:var(--primary)">❤</span> I'm so happy that you came into my life.🤗🥰</div>
+                    <div class="reason-item"><span style="color:var(--primary)">❤</span> Because you are Sakshi, and that's enough.🫣💗</div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="glass-panel">
+                <h2>The simple truth💗✨️...</h2>
+                <div class="reasons">
+                    <div class="reason-item"><span style="color:var(--primary)">🌸</span> Every time I look at you, I fall in love more.😍🤗</div>
+                    <div class="reason-item"><span style="color:var(--primary)">🌸</span> Kuch chehre humesha muskurate hue acche lagte, unme se ek tumhara hai.🤭🥰</div>
+                    <div class="reason-item"><span style="color:var(--primary)">🌸</span> Jab bhi main tumhare sath hota hu, to lagta hai duniya jeet liya hu.💞🫀</div>
+                    <div class="reason-item"><span style="color:var(--primary)">🌸</span> Bss is janam mein nhin Har janam mein bas tumhara hi sath chahiye.♾️💗✨️</div>
+                    <div class="reason-item"><span style="color:var(--primary)">🌸</span> Last but not least: I love you forever.♾️💗</div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="glass-panel">
+                <h1>My Promise</h1>
+                <p style="font-size: 1.4rem;">In 2026, I promise to be your biggest supporter, your best friend(BF), and the one who never stops loving and trying to win your heart every single day💗✨️.</p>
+                
+                <div id="scratch-container">
+                    <div class="scratch-content">I Love You Forever Sakshi 💗♾️</div>
+                    <canvas id="scratch-canvas" width="300" height="150"></canvas>
+                </div>
+                <p>(Scratch the box above for a surprise! 👆)</p>
+                
+                <h2 style="font-size: clamp(2.5rem, 6vw, 4rem); margin-top: 30px;">Happy New Year, Sakshi.</h2>
+            </div>
+        </section>
+
+        <footer> ©️ Crafted with Love for Sakshi by Ishan 💕 </footer>
+    </div>
+
+    <script>
+        // --- CURSOR HEART TRAIL ---
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.1) return;
+            const heart = document.createElement('div');
+            heart.className = 'cursor-heart';
+            heart.innerHTML = '❤';
+            heart.style.left = e.clientX + 'px';
+            heart.style.top = e.clientY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            const heart = document.createElement('div');
+            heart.className = 'cursor-heart';
+            heart.innerHTML = '💖';
+            heart.style.left = touch.clientX + 'px';
+            heart.style.top = touch.clientY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
+        });
+
+        // --- TIMER ---
+        let timeLeft = 8;
+        const heartBtn = document.getElementById('main-heart');
+        const timerText = document.getElementById('timer-display');
+
+        const countdown = setInterval(() => {
+            timeLeft--;
+            if (timeLeft > 0) timerText.innerText = `Wait ${timeLeft}s...`;
+            else {
+                clearInterval(countdown);
+                timerText.style.display = 'none';
+                heartBtn.classList.remove('locked');
+                heartBtn.onclick = startStory;
+            }
+        }, 1000);
+
+        function startStory() {
+            document.getElementById('bgMusic').play();
+            document.getElementById('entry-overlay').style.opacity = '0';
+            setTimeout(() => { 
+                document.getElementById('entry-overlay').style.display = 'none'; 
+                document.body.style.overflowY = 'auto'; 
+                document.getElementById('main-content').style.display = 'block';
+                setTimeout(() => { document.getElementById('main-content').style.opacity = '1'; initScratch(); createBubbles(); }, 100);
+            }, 1200);
+        }
+
+        // --- BUBBLES ---
+        function createBubbles() {
+            const wishes = ["Happiness", "Health", "Success", "Laughter", "Peace", "Love", "Travel", "Joy"];
+            const container = document.getElementById('bubble-box');
+            wishes.forEach((wish, i) => {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                b.innerText = wish;
+                const size = Math.random() * 60 + 80;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                b.style.left = Math.random() * 80 + '%';
+                b.style.top = Math.random() * 80 + '%';
+                b.style.animationDelay = (i * 0.5) + 's';
+                b.onclick = () => { b.innerText = "❤️"; b.style.background = "#ff4d79"; b.style.transform = "scale(0)"; setTimeout(()=>b.remove(), 400); };
+                container.appendChild(b);
+            });
+        }
+
+        // --- SCRATCH CARD ---
+        function initScratch() {
+            const canvas = document.getElementById('scratch-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#C0C0C0';
+            ctx.fillRect(0, 0, 300, 150);
+            ctx.fillStyle = '#888';
+            ctx.font = '20px Arial';
+            ctx.fillText('Scratch Me!', 90, 80);
+
+            let isDrawing = false;
+            function scratch(e) {
+                if (!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+                const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            canvas.addEventListener('mousedown', () => isDrawing = true);
+            canvas.addEventListener('touchstart', () => isDrawing = true);
+            window.addEventListener('mouseup', () => isDrawing = false);
+            window.addEventListener('touchend', () => isDrawing = false);
+            canvas.addEventListener('mousemove', scratch);
+            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); scratch(e); });
+        }
+
+        // --- BG HEARTS ---
+        const bg = document.getElementById('heart-bg');
+        for (let i = 0; i < 40; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'bg-heart';
+            heart.innerHTML = ['❤', '💖', '✨', '🌸'][Math.floor(Math.random() * 4)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 8 + 7) + 's';
+            bg.appendChild(heart);
+        }
+
+        // --- ADDED SMOOTH SCROLL HANDLER ---
+        document.getElementById('scrollBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('memories').scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>
